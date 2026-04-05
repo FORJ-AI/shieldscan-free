@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShieldScan — Free Website Security Scanner</title>
+<meta name="description" content="Scan your website for security vulnerabilities in 30 seconds. Free. No signup required.">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #0a0a0f; --surface: #12121a; --surface2: #1a1a25;
+  --text: #e4e4e7; --muted: #71717a; --accent: #ef4444;
+  --accent2: #f97316; --green: #22c55e; --yellow: #eab308;
+  --border: rgba(255,255,255,0.06);
+}
+body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; }
+a { color: var(--accent); text-decoration: none; }
+
+/* Hero */
+.hero { max-width: 800px; margin: 0 auto; padding: 80px 24px 40px; text-align: center; }
+.hero h1 { font-size: 3rem; font-weight: 800; line-height: 1.1; margin-bottom: 16px; }
+.hero h1 span { background: linear-gradient(135deg, #ef4444, #f97316); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.hero p { color: var(--muted); font-size: 1.15rem; margin-bottom: 40px; max-width: 520px; margin-left: auto; margin-right: auto; }
+
+/* Scan Input */
+.scan-box { max-width: 600px; margin: 0 auto; padding: 0 24px; }
+.scan-form { display: flex; gap: 12px; }
+.scan-form input {
+  flex: 1; padding: 16px 20px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; color: var(--text); font-size: 1rem; outline: none; transition: border 0.2s;
+}
+.scan-form input:focus { border-color: var(--accent); }
+.scan-form input::placeholder { color: var(--muted); }
+.scan-form button {
+  padding: 16px 32px; background: var(--accent); color: white; border: none; border-radius: 12px;
+  font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.2s; white-space: nowrap;
+}
+.scan-form button:hover { background: #dc2626; transform: translateY(-1px); }
+.scan-form button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.trust { color: var(--muted); font-size: 0.8rem; margin-top: 12px; text-align: center; }
+
+/* Results */
+#results { max-width: 800px; margin: 40px auto; padding: 0 24px; display: none; }
+
+.progress-bar { background: var(--surface); border-radius: 8px; height: 6px; margin-bottom: 24px; overflow: hidden; }
+.progress-bar .fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.3s; width: 0%; }
+
+.score-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 32px; margin-bottom: 24px; text-align: center;
+}
+.score-card .grade { font-size: 4rem; font-weight: 900; margin-bottom: 8px; }
+.score-card .grade.good { color: var(--green); }
+.score-card .grade.warn { color: var(--yellow); }
+.score-card .grade.bad { color: var(--accent); }
+.score-card .domain { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+.score-card .cost {
+  font-size: 1.5rem; font-weight: 700; color: var(--accent);
+  background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2);
+  border-radius: 8px; padding: 12px 24px; display: inline-block; margin-top: 12px;
+}
+.score-card .cost-label { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+.stat {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px; text-align: center;
+}
+.stat .num { font-size: 1.8rem; font-weight: 800; }
+.stat .label { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px; }
+.stat.critical .num { color: var(--accent); }
+.stat.high .num { color: var(--accent2); }
+.stat.medium .num { color: var(--yellow); }
+.stat.low .num { color: var(--green); }
+
+/* Findings List */
+.finding {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px; margin-bottom: 12px; transition: border 0.2s;
+}
+.finding:hover { border-color: rgba(255,255,255,0.12); }
+.finding .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.finding .title { font-weight: 600; font-size: 0.95rem; }
+.finding .badge {
+  font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  padding: 4px 10px; border-radius: 6px;
+}
+.badge.critical { background: rgba(239,68,68,0.15); color: #ef4444; }
+.badge.high { background: rgba(249,115,22,0.15); color: #f97316; }
+.badge.medium { background: rgba(234,179,8,0.15); color: #eab308; }
+.badge.low { background: rgba(34,197,94,0.15); color: #22c55e; }
+.badge.info { background: rgba(59,130,246,0.15); color: #3b82f6; }
+.finding .explain { color: var(--muted); font-size: 0.85rem; line-height: 1.5; margin-top: 8px; }
+.finding .cost-tag { color: var(--accent); font-weight: 600; font-size: 0.85rem; margin-top: 8px; }
+
+/* CTA */
+.cta-box {
+  background: linear-gradient(135deg, rgba(239,68,68,0.1), rgba(249,115,22,0.1));
+  border: 1px solid rgba(239,68,68,0.2); border-radius: 16px;
+  padding: 40px; text-align: center; margin-top: 32px;
+}
+.cta-box h3 { font-size: 1.5rem; margin-bottom: 12px; }
+.cta-box p { color: var(--muted); margin-bottom: 24px; }
+.cta-box .btn {
+  display: inline-block; padding: 16px 40px; background: var(--accent); color: white;
+  border-radius: 12px; font-weight: 700; font-size: 1.05rem; transition: all 0.2s;
+}
+.cta-box .btn:hover { background: #dc2626; transform: translateY(-2px); }
+.cta-box .features { color: var(--muted); font-size: 0.8rem; margin-top: 16px; }
+
+/* Scanner animation */
+.scanner-name { color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; text-align: center; }
+.scanner-name span { color: var(--accent); font-weight: 600; }
+
+/* Footer */
+footer { text-align: center; padding: 40px 24px; color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--border); margin-top: 60px; }
+
+@media (max-width: 600px) {
+  .hero h1 { font-size: 2rem; }
+  .scan-form { flex-direction: column; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Your website has <span>vulnerabilities.</span></h1>
+  <p>Find them in 30 seconds. Free scan, no signup, no BS. We check SSL, headers, DNS, email security, and more.</p>
+</div>
+
+<div class="scan-box">
+  <div class="scan-form">
+    <input type="text" id="target" placeholder="Enter your website (e.g. example.com)" autocomplete="off">
+    <button id="scanBtn" onclick="startScan()">Scan Now</button>
+  </div>
+  <p class="trust">Read-only scan. We never modify your site. Results are not stored.</p>
+</div>
+
+<div id="results">
+  <div class="scanner-name" id="scannerStatus"></div>
+  <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
+
+  <div class="score-card" id="scoreCard" style="display:none">
+    <div class="domain" id="scannedDomain"></div>
+    <div class="grade" id="grade"></div>
+    <div id="summary"></div>
+    <div class="cost" id="totalCost"></div>
+    <div class="cost-label">Estimated breach exposure</div>
+  </div>
+
+  <div class="stats" id="statsGrid" style="display:none">
+    <div class="stat critical"><div class="num" id="critCount">0</div><div class="label">Critical</div></div>
+    <div class="stat high"><div class="num" id="highCount">0</div><div class="label">High</div></div>
+    <div class="stat medium"><div class="num" id="medCount">0</div><div class="label">Medium</div></div>
+    <div class="stat low"><div class="num" id="lowCount">0</div><div class="label">Low</div></div>
+  </div>
+
+  <div id="findingsList"></div>
+
+  <div class="cta-box" id="ctaBox" style="display:none">
+    <h3>This was just the surface scan.</h3>
+    <p>The full ShieldScan runs 17 deep scanners including port analysis, subdomain enumeration, API security testing, cloud misconfiguration detection, and JavaScript vulnerability scanning. Plus automated fix generation.</p>
+    <a href="https://forjaicompany.com" class="btn">Get the Full Scan — $299/mo</a>
+    <div class="features">Includes: continuous monitoring, auto-fix engine, compliance reports, Slack/email alerts</div>
+  </div>
+</div>
+
+<footer>
+  ShieldScan by <a href="https://forjaicompany.com">FORJ</a> &mdash; AI-powered security for modern businesses.
+</footer>
+
+<script>
+let ws = null;
+const findings = [];
+
+function startScan() {
+  const target = document.getElementById('target').value.trim();
+  if (!target) return;
+
+  const btn = document.getElementById('scanBtn');
+  btn.disabled = true;
+  btn.textContent = 'Scanning...';
+
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('scoreCard').style.display = 'none';
+  document.getElementById('statsGrid').style.display = 'none';
+  document.getElementById('ctaBox').style.display = 'none';
+  document.getElementById('findingsList').innerHTML = '';
+  document.getElementById('progressFill').style.width = '0%';
+  findings.length = 0;
+
+  // Connect WebSocket
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/ws`);
+
+  ws.onmessage = (e) => {
+    const data = JSON.parse(e.data);
+
+    if (data.type === 'progress') {
+      document.getElementById('progressFill').style.width = data.progress + '%';
+      document.getElementById('scannerStatus').innerHTML = `Running: <span>${data.scanner}</span> (${data.findings_so_far} findings)`;
+    }
+
+    if (data.type === 'finding') {
+      findings.push(data.finding);
+      addFindingCard(data.finding);
+    }
+
+    if (data.type === 'complete') {
+      document.getElementById('progressFill').style.width = '100%';
+      document.getElementById('scannerStatus').innerHTML = `<span>Scan complete</span> — ${data.total_findings} checks run`;
+      btn.disabled = false;
+      btn.textContent = 'Scan Again';
+
+      showResults(data);
+    }
+  };
+
+  ws.onopen = () => {
+    fetch('/api/scan', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({target})
+    });
+  };
+}
+
+function addFindingCard(f) {
+  const list = document.getElementById('findingsList');
+  const card = document.createElement('div');
+  card.className = 'finding';
+  card.innerHTML = `
+    <div class="header">
+      <span class="title">${f.title}</span>
+      <span class="badge ${f.severity}">${f.severity}</span>
+    </div>
+    ${f.explain ? `<div class="explain">${f.explain}</div>` : ''}
+    ${f.cost ? `<div class="cost-tag">Potential impact: ${f.cost}</div>` : ''}
+  `;
+  list.appendChild(card);
+  card.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+
+function showResults(data) {
+  const sev = data.by_severity || {};
+  const issues = (sev.critical || 0) + (sev.high || 0) + (sev.medium || 0) + (sev.low || 0);
+
+  document.getElementById('scannedDomain').textContent = data.domain;
+  document.getElementById('totalCost').textContent = data.cost_range || '$0';
+
+  const grade = document.getElementById('grade');
+  if ((sev.critical || 0) > 0) { grade.textContent = 'F'; grade.className = 'grade bad'; }
+  else if ((sev.high || 0) > 0) { grade.textContent = 'D'; grade.className = 'grade bad'; }
+  else if ((sev.medium || 0) > 2) { grade.textContent = 'C'; grade.className = 'grade warn'; }
+  else if (issues > 0) { grade.textContent = 'B'; grade.className = 'grade warn'; }
+  else { grade.textContent = 'A'; grade.className = 'grade good'; }
+
+  document.getElementById('summary').textContent = `${issues} security issue${issues !== 1 ? 's' : ''} found`;
+
+  document.getElementById('critCount').textContent = sev.critical || 0;
+  document.getElementById('highCount').textContent = sev.high || 0;
+  document.getElementById('medCount').textContent = sev.medium || 0;
+  document.getElementById('lowCount').textContent = sev.low || 0;
+
+  document.getElementById('scoreCard').style.display = 'block';
+  document.getElementById('statsGrid').style.display = 'grid';
+  document.getElementById('ctaBox').style.display = 'block';
+}
+
+// Enter key triggers scan
+document.getElementById('target').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') startScan();
+});
+</script>
+</body>
+</html>
