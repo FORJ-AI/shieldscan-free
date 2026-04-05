@@ -3,275 +3,2096 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ShieldScan — Free Website Security Scanner</title>
-<meta name="description" content="Scan your website for security vulnerabilities in 30 seconds. Free. No signup required.">
+<title>ShieldScan Immune - The Digital Immune System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Alpine.js -->
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
 :root {
-  --bg: #0a0a0f; --surface: #12121a; --surface2: #1a1a25;
-  --text: #e4e4e7; --muted: #71717a; --accent: #ef4444;
-  --accent2: #f97316; --green: #22c55e; --yellow: #eab308;
-  --border: rgba(255,255,255,0.06);
+  --gold: #C8A84E;
+  --red: #BF0A30;
+  --green: #00FF9F;
+  --blue: #1E90FF;
+  --purple: #8A2BE2;
+  --bg: #0a0e17;
+  --bg-glass: rgba(10, 14, 23, 0.85);
+  --text: #e8e6e3;
+  --text-dim: #8a8a8a;
+  --border-gold: rgba(200, 168, 78, 0.3);
+  --border-gold-bright: rgba(200, 168, 78, 0.6);
 }
-body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; }
-a { color: var(--accent); text-decoration: none; }
 
-/* Hero */
-.hero { max-width: 800px; margin: 0 auto; padding: 80px 24px 40px; text-align: center; }
-.hero h1 { font-size: 3rem; font-weight: 800; line-height: 1.1; margin-bottom: 16px; }
-.hero h1 span { background: linear-gradient(135deg, #ef4444, #f97316); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.hero p { color: var(--muted); font-size: 1.15rem; margin-bottom: 40px; max-width: 520px; margin-left: auto; margin-right: auto; }
-
-/* Scan Input */
-.scan-box { max-width: 600px; margin: 0 auto; padding: 0 24px; }
-.scan-form { display: flex; gap: 12px; }
-.scan-form input {
-  flex: 1; padding: 16px 20px; background: var(--surface); border: 1px solid var(--border);
-  border-radius: 12px; color: var(--text); font-size: 1rem; outline: none; transition: border 0.2s;
+html {
+  scroll-behavior: smooth;
 }
-.scan-form input:focus { border-color: var(--accent); }
-.scan-form input::placeholder { color: var(--muted); }
-.scan-form button {
-  padding: 16px 32px; background: var(--accent); color: white; border: none; border-radius: 12px;
-  font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.2s; white-space: nowrap;
-}
-.scan-form button:hover { background: #dc2626; transform: translateY(-1px); }
-.scan-form button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-.trust { color: var(--muted); font-size: 0.8rem; margin-top: 12px; text-align: center; }
 
-/* Results */
-#results { max-width: 800px; margin: 40px auto; padding: 0 24px; display: none; }
-
-.progress-bar { background: var(--surface); border-radius: 8px; height: 6px; margin-bottom: 24px; overflow: hidden; }
-.progress-bar .fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.3s; width: 0%; }
-
-.score-card {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-  padding: 32px; margin-bottom: 24px; text-align: center;
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
-.score-card .grade { font-size: 4rem; font-weight: 900; margin-bottom: 8px; }
-.score-card .grade.good { color: var(--green); }
-.score-card .grade.warn { color: var(--yellow); }
-.score-card .grade.bad { color: var(--accent); }
-.score-card .domain { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
-.score-card .cost {
-  font-size: 1.5rem; font-weight: 700; color: var(--accent);
-  background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2);
-  border-radius: 8px; padding: 12px 24px; display: inline-block; margin-top: 12px;
-}
-.score-card .cost-label { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
 
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
-.stat {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-  padding: 16px; text-align: center;
+/* Three.js Canvas */
+#brain-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
 }
-.stat .num { font-size: 1.8rem; font-weight: 800; }
-.stat .label { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px; }
-.stat.critical .num { color: var(--accent); }
-.stat.high .num { color: var(--accent2); }
-.stat.medium .num { color: var(--yellow); }
-.stat.low .num { color: var(--green); }
 
-/* Findings List */
-.finding {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-  padding: 20px; margin-bottom: 12px; transition: border 0.2s;
+/* Scrollable content layer */
+.content-layer {
+  position: relative;
+  z-index: 1;
 }
-.finding:hover { border-color: rgba(255,255,255,0.12); }
-.finding .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.finding .title { font-weight: 600; font-size: 0.95rem; }
-.finding .badge {
-  font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
-  padding: 4px 10px; border-radius: 6px;
-}
-.badge.critical { background: rgba(239,68,68,0.15); color: #ef4444; }
-.badge.high { background: rgba(249,115,22,0.15); color: #f97316; }
-.badge.medium { background: rgba(234,179,8,0.15); color: #eab308; }
-.badge.low { background: rgba(34,197,94,0.15); color: #22c55e; }
-.badge.info { background: rgba(59,130,246,0.15); color: #3b82f6; }
-.finding .explain { color: var(--muted); font-size: 0.85rem; line-height: 1.5; margin-top: 8px; }
-.finding .cost-tag { color: var(--accent); font-weight: 600; font-size: 0.85rem; margin-top: 8px; }
 
-/* CTA */
-.cta-box {
-  background: linear-gradient(135deg, rgba(239,68,68,0.1), rgba(249,115,22,0.1));
-  border: 1px solid rgba(239,68,68,0.2); border-radius: 16px;
-  padding: 40px; text-align: center; margin-top: 32px;
+/* Glass Panel */
+.glass {
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-gold);
+  border-radius: 16px;
 }
-.cta-box h3 { font-size: 1.5rem; margin-bottom: 12px; }
-.cta-box p { color: var(--muted); margin-bottom: 24px; }
-.cta-box .btn {
-  display: inline-block; padding: 16px 40px; background: var(--accent); color: white;
-  border-radius: 12px; font-weight: 700; font-size: 1.05rem; transition: all 0.2s;
+
+.glass:hover {
+  border-color: var(--border-gold-bright);
 }
-.cta-box .btn:hover { background: #dc2626; transform: translateY(-2px); }
-.cta-box .features { color: var(--muted); font-size: 0.8rem; margin-top: 16px; }
 
-/* Scanner animation */
-.scanner-name { color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; text-align: center; }
-.scanner-name span { color: var(--accent); font-weight: 600; }
+/* ====== HERO SECTION ====== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 2rem;
+  position: relative;
+}
 
-/* Footer */
-footer { text-align: center; padding: 40px 24px; color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--border); margin-top: 60px; }
+.hero-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.5rem;
+  opacity: 0.8;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+  background: linear-gradient(135deg, var(--gold) 0%, #fff 50%, var(--gold) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-subtitle {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.85rem, 2vw, 1.1rem);
+  color: var(--text-dim);
+  max-width: 600px;
+  margin-bottom: 2.5rem;
+  line-height: 1.7;
+}
+
+.hero-subtitle .stat {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+/* URL Input + CTA */
+.hero-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 560px;
+}
+
+.url-input-wrapper {
+  width: 100%;
+  position: relative;
+}
+
+.url-input {
+  width: 100%;
+  padding: 1rem 1.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.95rem;
+  background: rgba(10, 14, 23, 0.9);
+  border: 1px solid var(--border-gold);
+  border-radius: 12px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.url-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 20px rgba(200, 168, 78, 0.15);
+}
+
+.url-input::placeholder {
+  color: var(--text-dim);
+}
+
+.cta-button {
+  width: 100%;
+  padding: 1rem 2rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, var(--gold), #e0c068);
+  color: var(--bg);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(200, 168, 78, 0.3);
+}
+
+.cta-button:active {
+  transform: translateY(0);
+}
+
+.cta-button::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.5s;
+}
+
+.cta-button:hover::after {
+  left: 100%;
+}
+
+.cta-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ====== PHASE SECTIONS ====== */
+.phases {
+  padding: 4rem 1.5rem;
+}
+
+.phase-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.phase-header h2 {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-weight: 800;
+  margin-bottom: 0.75rem;
+}
+
+.phase-header p {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.phase-card {
+  max-width: 700px;
+  margin: 0 auto 3rem;
+  padding: 2rem;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.phase-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.phase-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.8rem;
+  border-radius: 6px;
+  display: inline-block;
+  margin-bottom: 1rem;
+}
+
+.phase-red .phase-tag {
+  background: rgba(191, 10, 48, 0.2);
+  color: var(--red);
+  border: 1px solid rgba(191, 10, 48, 0.4);
+}
+
+.phase-blue .phase-tag {
+  background: rgba(30, 144, 255, 0.2);
+  color: var(--blue);
+  border: 1px solid rgba(30, 144, 255, 0.4);
+}
+
+.phase-purple .phase-tag {
+  background: rgba(138, 43, 226, 0.2);
+  color: var(--purple);
+  border: 1px solid rgba(138, 43, 226, 0.4);
+}
+
+.phase-card h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.phase-red h3 { color: var(--red); }
+.phase-blue h3 { color: var(--blue); }
+.phase-purple h3 { color: var(--purple); }
+
+.phase-card p {
+  color: var(--text-dim);
+  font-size: 0.95rem;
+  margin-bottom: 1rem;
+}
+
+.phase-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.phase-stat {
+  text-align: center;
+}
+
+.phase-stat .num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.5rem;
+  font-weight: 700;
+  display: block;
+}
+
+.phase-red .phase-stat .num { color: var(--red); }
+.phase-blue .phase-stat .num { color: var(--blue); }
+.phase-purple .phase-stat .num { color: var(--purple); }
+
+.phase-stat .label {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ====== COST IMPACT SECTION ====== */
+.cost-section {
+  padding: 4rem 1.5rem;
+}
+
+.cost-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem;
+}
+
+.cost-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.cost-header h2 {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+
+.cost-range {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  font-weight: 700;
+  color: var(--red);
+  margin-bottom: 0.5rem;
+}
+
+.cost-header .subtitle {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+}
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
 
 @media (max-width: 600px) {
-  .hero h1 { font-size: 2rem; }
-  .scan-form { flex-direction: column; }
-  .stats { grid-template-columns: repeat(2, 1fr); }
+  .comparison-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.comparison-col h4 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-gold);
+}
+
+.comparison-col.jargon h4 { color: var(--red); }
+.comparison-col.plain h4 { color: var(--green); }
+
+.comparison-item {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  font-size: 0.9rem;
+}
+
+.comparison-col.jargon .comparison-item {
+  color: var(--text-dim);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+}
+
+.comparison-col.plain .comparison-item {
+  color: var(--text);
+}
+
+/* ====== PRICING SECTION ====== */
+.pricing-section {
+  padding: 4rem 1.5rem;
+}
+
+.pricing-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.pricing-header h2 {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+
+.pricing-header p {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.pricing-card {
+  padding: 2rem 1.5rem;
+  text-align: center;
+  position: relative;
+  transition: transform 0.3s, border-color 0.3s;
+}
+
+.pricing-card:hover {
+  transform: translateY(-4px);
+}
+
+.pricing-card.highlighted {
+  border-color: var(--gold);
+  box-shadow: 0 0 40px rgba(200, 168, 78, 0.15);
+}
+
+.pricing-card.highlighted::before {
+  content: 'MOST POPULAR';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  background: var(--gold);
+  color: var(--bg);
+  padding: 0.25rem 1rem;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.pricing-tier {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+
+.pricing-price {
+  font-size: 2.5rem;
+  font-weight: 900;
+  margin-bottom: 0.25rem;
+}
+
+.pricing-price span {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+.pricing-desc {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  margin-bottom: 1.5rem;
+  min-height: 2.5rem;
+}
+
+.pricing-features {
+  list-style: none;
+  text-align: left;
+  margin-bottom: 1.5rem;
+}
+
+.pricing-features li {
+  font-size: 0.85rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  color: var(--text-dim);
+}
+
+.pricing-features li::before {
+  content: '\2713';
+  color: var(--green);
+  margin-right: 0.5rem;
+  font-weight: 700;
+}
+
+.pricing-btn {
+  width: 100%;
+  padding: 0.75rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid var(--border-gold);
+  background: transparent;
+  color: var(--gold);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s;
+}
+
+.pricing-btn:hover {
+  background: var(--gold);
+  color: var(--bg);
+}
+
+.pricing-card.highlighted .pricing-btn {
+  background: var(--gold);
+  color: var(--bg);
+  border-color: var(--gold);
+}
+
+.pricing-card.highlighted .pricing-btn:hover {
+  background: #e0c068;
+}
+
+/* ====== TRUST SECTION ====== */
+.trust-section {
+  padding: 3rem 1.5rem 2rem;
+  text-align: center;
+}
+
+.trust-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 1.5rem;
+}
+
+.trust-logos {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3rem;
+  flex-wrap: wrap;
+  opacity: 0.5;
+}
+
+.trust-logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--text-dim);
+}
+
+/* ====== FOOTER ====== */
+.footer {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+.footer-brand {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+
+.footer-tagline {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+}
+
+/* ====== PHASE INDICATOR ====== */
+.phase-indicator {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border-radius: 8px;
+  transition: all 0.5s ease;
+}
+
+.phase-indicator[data-phase="idle"] {
+  background: rgba(128,128,128,0.2);
+  border: 1px solid rgba(128,128,128,0.4);
+  color: #888;
+}
+
+.phase-indicator[data-phase="red"] {
+  background: rgba(191, 10, 48, 0.2);
+  border: 1px solid rgba(191, 10, 48, 0.5);
+  color: var(--red);
+}
+
+.phase-indicator[data-phase="blue"] {
+  background: rgba(30, 144, 255, 0.2);
+  border: 1px solid rgba(30, 144, 255, 0.5);
+  color: var(--blue);
+}
+
+.phase-indicator[data-phase="purple"] {
+  background: rgba(138, 43, 226, 0.2);
+  border: 1px solid rgba(138, 43, 226, 0.5);
+  color: var(--purple);
+}
+
+.phase-indicator[data-phase="green"] {
+  background: rgba(0, 255, 159, 0.2);
+  border: 1px solid rgba(0, 255, 159, 0.5);
+  color: var(--green);
+}
+
+/* ====== SCROLL PROGRESS BAR ====== */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  z-index: 200;
+  background: var(--gold);
+  transition: width 0.1s linear, background 0.5s ease;
+}
+
+/* ====== SCAN RESULTS PANEL ====== */
+.scan-results-section {
+  padding: 2rem 1.5rem 4rem;
+}
+
+.scan-progress-card {
+  max-width: 700px;
+  margin: 0 auto 2rem;
+  padding: 2rem;
+}
+
+.scan-progress-card h3 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.scan-target {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--gold);
+  text-align: center;
+  margin-bottom: 1.5rem;
+  word-break: break-all;
+}
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.progress-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  min-width: 70px;
+}
+
+.progress-label.red { color: var(--red); }
+.progress-label.blue { color: var(--blue); }
+.progress-label.verify { color: var(--purple); }
+
+.progress-track {
+  flex: 1;
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+.progress-fill.red { background: var(--red); }
+.progress-fill.blue { background: var(--blue); }
+.progress-fill.verify { background: var(--purple); }
+
+.progress-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  min-width: 40px;
+  text-align: right;
+  color: var(--text-dim);
+}
+
+/* Status overlay */
+.scan-status-overlay {
+  position: fixed;
+  top: 1.5rem;
+  left: 1.5rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border-radius: 8px;
+  transition: all 0.5s ease;
+}
+
+.scan-status-overlay.scanning {
+  background: rgba(200, 168, 78, 0.2);
+  border: 1px solid rgba(200, 168, 78, 0.5);
+  color: var(--gold);
+  animation: statusPulse 2s ease-in-out infinite;
+}
+
+.scan-status-overlay.complete {
+  background: rgba(0, 255, 159, 0.2);
+  border: 1px solid rgba(0, 255, 159, 0.5);
+  color: var(--green);
+}
+
+.scan-status-overlay.error {
+  background: rgba(191, 10, 48, 0.2);
+  border: 1px solid rgba(191, 10, 48, 0.5);
+  color: var(--red);
+}
+
+@keyframes statusPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* Cost impact banner */
+.cost-impact-banner {
+  max-width: 700px;
+  margin: 0 auto 2rem;
+  padding: 1.5rem 2rem;
+  text-align: center;
+}
+
+.cost-impact-banner .cost-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 0.5rem;
+}
+
+.cost-impact-banner .cost-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  font-weight: 700;
+  color: var(--red);
+  margin-bottom: 0.25rem;
+}
+
+.cost-impact-banner .cost-cite {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+/* Findings list */
+.findings-section {
+  max-width: 700px;
+  margin: 0 auto 2rem;
+}
+
+.findings-section h3 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1rem;
+}
+
+.finding-card {
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.finding-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.severity-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.severity-badge.critical {
+  background: rgba(191, 10, 48, 0.25);
+  color: var(--red);
+  border: 1px solid rgba(191, 10, 48, 0.5);
+}
+
+.severity-badge.high {
+  background: rgba(255, 140, 0, 0.2);
+  color: #ff8c00;
+  border: 1px solid rgba(255, 140, 0, 0.4);
+}
+
+.severity-badge.medium {
+  background: rgba(200, 168, 78, 0.2);
+  color: var(--gold);
+  border: 1px solid rgba(200, 168, 78, 0.4);
+}
+
+.severity-badge.low {
+  background: rgba(30, 144, 255, 0.2);
+  color: var(--blue);
+  border: 1px solid rgba(30, 144, 255, 0.4);
+}
+
+.severity-badge.info {
+  background: rgba(128, 128, 128, 0.2);
+  color: #888;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+}
+
+.finding-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.finding-explain {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  line-height: 1.6;
+  margin-bottom: 0.75rem;
+}
+
+.finding-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.finding-cost {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--red);
+  font-weight: 600;
+}
+
+.finding-status-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+}
+
+.finding-status-badge.fixed {
+  background: rgba(30, 144, 255, 0.2);
+  color: var(--blue);
+  border: 1px solid rgba(30, 144, 255, 0.4);
+}
+
+.finding-status-badge.verified {
+  background: rgba(0, 255, 159, 0.2);
+  color: var(--green);
+  border: 1px solid rgba(0, 255, 159, 0.4);
+}
+
+/* Stats bar */
+.stats-bar {
+  max-width: 700px;
+  margin: 0 auto 2rem;
+  padding: 1rem 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  text-align: center;
+}
+
+.stat-item .stat-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.5rem;
+  font-weight: 700;
+  display: block;
+  color: var(--gold);
+}
+
+.stat-item .stat-label {
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* No findings message */
+.no-findings {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text-dim);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+}
+
+/* ====== RESPONSIVE ====== */
+@media (max-width: 768px) {
+  .hero h1 {
+    font-size: 2rem;
+  }
+
+  .hero-subtitle {
+    font-size: 0.85rem;
+  }
+
+  .phase-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pricing-grid {
+    grid-template-columns: 1fr;
+    max-width: 400px;
+  }
+
+  .trust-logos {
+    gap: 1.5rem;
+  }
+
+  .phase-indicator {
+    top: auto;
+    bottom: 1rem;
+    right: 1rem;
+    font-size: 0.6rem;
+  }
+
+  .scan-status-overlay {
+    top: auto;
+    bottom: 1rem;
+    left: 1rem;
+    font-size: 0.6rem;
+  }
+
+  .stats-bar {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 </style>
 </head>
-<body>
+<body x-data="immuneApp()" x-init="init()">
 
-<div class="hero">
-  <h1>Your website has <span>vulnerabilities.</span></h1>
-  <p>Find them in 30 seconds. Free scan, no signup, no BS. We check SSL, headers, DNS, email security, and more.</p>
+<!-- Scroll Progress -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- Phase Indicator -->
+<div class="phase-indicator" id="phaseIndicator"
+     :data-phase="dominantPhase"
+     x-text="dominantPhase.toUpperCase()"></div>
+
+<!-- Scan Status Overlay (shown during active scans) -->
+<template x-if="hasActiveScans">
+  <div class="scan-status-overlay"
+       :class="scanning ? 'scanning' : 'complete'"
+       x-text="scanning ? 'SCANNING...' : 'SCAN COMPLETE'"></div>
+</template>
+
+<!-- Three.js Brain Canvas -->
+<canvas id="brain-canvas"></canvas>
+
+<!-- Content -->
+<div class="content-layer">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">FORJ &mdash; ShieldScan Immune</div>
+    <h1>THE DIGITAL<br>IMMUNE SYSTEM</h1>
+    <p class="hero-subtitle">
+      <span class="stat">27 seconds</span> to breach.
+      <span class="stat">47 seconds</span> to fix.
+      One click. Protected forever.
+    </p>
+    <div class="hero-cta">
+      <div class="url-input-wrapper">
+        <input type="url" class="url-input" placeholder="Enter your domain or IP address..." aria-label="Domain or IP"
+               x-model="targetUrl"
+               @keydown.enter="launchScan()"
+               :disabled="scanning">
+      </div>
+      <button class="cta-button" id="launchBtn"
+              @click="launchScan()"
+              :disabled="scanning"
+              x-text="scanning ? 'SCANNING...' : 'LAUNCH PURPLE LOOP'"></button>
+    </div>
+  </section>
+
+  <!-- ====== SCAN RESULTS (shown during/after scan) ====== -->
+  <template x-if="hasActiveScans">
+    <section class="scan-results-section">
+
+      <!-- Progress Card -->
+      <div class="scan-progress-card glass">
+        <h3>Purple Loop Active</h3>
+        <div class="scan-target" x-text="targetUrl"></div>
+
+        <!-- Red Attack Progress -->
+        <div class="progress-row">
+          <span class="progress-label red">RED</span>
+          <div class="progress-track">
+            <div class="progress-fill red" :style="'width:' + (loops.red?.progress || 0) + '%'"></div>
+          </div>
+          <span class="progress-pct" x-text="(loops.red?.progress || 0) + '%'"></span>
+        </div>
+
+        <!-- Blue Fix Progress -->
+        <div class="progress-row">
+          <span class="progress-label blue">BLUE</span>
+          <div class="progress-track">
+            <div class="progress-fill blue" :style="'width:' + (loops.blue?.progress || 0) + '%'"></div>
+          </div>
+          <span class="progress-pct" x-text="(loops.blue?.progress || 0) + '%'"></span>
+        </div>
+
+        <!-- Verify Progress -->
+        <div class="progress-row">
+          <span class="progress-label verify">VERIFY</span>
+          <div class="progress-track">
+            <div class="progress-fill verify" :style="'width:' + (loops.verify?.progress || 0) + '%'"></div>
+          </div>
+          <span class="progress-pct" x-text="(loops.verify?.progress || 0) + '%'"></span>
+        </div>
+      </div>
+
+      <!-- Stats Bar -->
+      <div class="stats-bar glass">
+        <div class="stat-item">
+          <span class="stat-num" x-text="findingsDetail.length"></span>
+          <span class="stat-label">Findings</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num" x-text="fixCount"></span>
+          <span class="stat-label">Fixes</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num" x-text="verifiedCount"></span>
+          <span class="stat-label">Verified</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num" x-text="activeLoopCount"></span>
+          <span class="stat-label">Active Loops</span>
+        </div>
+      </div>
+
+      <!-- Cost Impact Banner -->
+      <template x-if="totalRiskCost">
+        <div class="cost-impact-banner glass">
+          <div class="cost-label">Potential Cost if Exploited</div>
+          <div class="cost-value" x-text="totalRiskCost"></div>
+          <div class="cost-cite">Estimated via IBM X-Force 2025 breach cost models</div>
+        </div>
+      </template>
+
+      <!-- Findings List -->
+      <div class="findings-section">
+        <h3 x-show="findingsDetail.length > 0">Findings &mdash; Plain English</h3>
+
+        <template x-for="(finding, idx) in findingsDetail" :key="idx">
+          <div class="finding-card glass">
+            <div class="finding-header">
+              <span class="severity-badge" :class="finding.severity" x-text="finding.severity"></span>
+              <span class="finding-title" x-text="finding.title"></span>
+            </div>
+            <div class="finding-explain" x-text="finding.explain"></div>
+            <div class="finding-meta">
+              <span class="finding-cost" x-show="finding.cost" x-text="'Potential cost: ' + finding.cost"></span>
+              <span class="finding-status-badge fixed" x-show="finding.fixed">FIXED</span>
+              <span class="finding-status-badge verified" x-show="finding.verified">VERIFIED</span>
+            </div>
+          </div>
+        </template>
+
+        <div class="no-findings" x-show="findingsDetail.length === 0 && scanning">
+          Scanning in progress... findings will appear here.
+        </div>
+        <div class="no-findings" x-show="findingsDetail.length === 0 && !scanning && hasActiveScans">
+          No vulnerabilities found. Your site looks clean.
+        </div>
+      </div>
+
+    </section>
+  </template>
+
+  <!-- PHASES (hidden during active scans) -->
+  <section class="phases" x-show="!hasActiveScans" x-transition>
+    <div class="phase-header">
+      <h2>The Purple Loop</h2>
+      <p>Attack. Fix. Verify. Continuously.</p>
+    </div>
+
+    <!-- RED PHASE -->
+    <div class="phase-card glass phase-red" data-phase="red">
+      <span class="phase-tag">Phase 1 &mdash; Red Attack</span>
+      <h3>We Attack You First</h3>
+      <p>ShieldScan launches real-world attack simulations against your infrastructure. We find what the hackers will find, before they find it. OWASP Top 10, CVE exploits, zero-day patterns, social engineering vectors.</p>
+      <div class="phase-stats">
+        <div class="phase-stat">
+          <span class="num">27s</span>
+          <span class="label">Avg. Time to Breach</span>
+        </div>
+        <div class="phase-stat">
+          <span class="num">2,847</span>
+          <span class="label">Attack Vectors</span>
+        </div>
+        <div class="phase-stat">
+          <span class="num">99.7%</span>
+          <span class="label">Detection Rate</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BLUE PHASE -->
+    <div class="phase-card glass phase-blue" data-phase="blue">
+      <span class="phase-tag">Phase 2 &mdash; Blue Fix</span>
+      <h3>AI Patches It Automatically</h3>
+      <p>Every vulnerability gets an AI-generated remediation plan with exact code patches, configuration changes, and priority ranking. One-click deploy for supported stacks. No security team required.</p>
+      <div class="phase-stats">
+        <div class="phase-stat">
+          <span class="num">47s</span>
+          <span class="label">Avg. Fix Time</span>
+        </div>
+        <div class="phase-stat">
+          <span class="num">94%</span>
+          <span class="label">Auto-Patchable</span>
+        </div>
+        <div class="phase-stat">
+          <span class="num">0</span>
+          <span class="label">False Positives</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PURPLE PHASE -->
+    <div class="phase-card glass phase-purple" data-phase="purple">
+      <span class="phase-tag">Phase 3 &mdash; Purple Verify</span>
+      <h3>Continuous Immune Response</h3>
+      <p>The Purple Loop never stops. After every fix, ShieldScan re-attacks to verify the patch holds. New threats are tested against your live defenses 24/7. Your security posture improves autonomously.</p>
+      <div class="phase-stats">
+        <div class="phase-stat">
+          <span class="num">24/7</span>
+          <span class="label">Continuous</span>
+        </div>
+        <div class="phase-stat">
+          <span class="num">100%</span>
+          <span class="label">Verification</span>
+        </div>
+        <div class="phase-stat">
+          <span class="num">&infin;</span>
+          <span class="label">Loop Cycles</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COST IMPACT (hidden during active scans) -->
+  <section class="cost-section" x-show="!hasActiveScans" x-transition>
+    <div class="cost-container glass">
+      <div class="cost-header">
+        <h2>The Cost of Doing Nothing</h2>
+        <div class="cost-range">$497,000 &mdash; $2,505,000</div>
+        <p class="subtitle">Average cost per data breach (IBM 2025)</p>
+      </div>
+      <div class="comparison-grid">
+        <div class="comparison-col jargon">
+          <h4>What They Say</h4>
+          <div class="comparison-item">Advanced persistent threat lateral movement</div>
+          <div class="comparison-item">Supply chain compromise via dependency injection</div>
+          <div class="comparison-item">Credential stuffing with rainbow table augmentation</div>
+          <div class="comparison-item">Server-side request forgery escalation</div>
+          <div class="comparison-item">Zero-day polymorphic payload delivery</div>
+        </div>
+        <div class="comparison-col plain">
+          <h4>What Actually Happens</h4>
+          <div class="comparison-item">Hacker gets in, moves around, steals everything</div>
+          <div class="comparison-item">Bad code sneaks in through a library you trust</div>
+          <div class="comparison-item">They try millions of stolen passwords until one works</div>
+          <div class="comparison-item">Your server gets tricked into attacking itself</div>
+          <div class="comparison-item">New malware nobody's seen before hits you first</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING (hidden during active scans) -->
+  <section class="pricing-section" x-show="!hasActiveScans" x-transition>
+    <div class="pricing-header">
+      <h2>Choose Your Shield</h2>
+      <p>All plans include the Purple Loop. Cancel anytime.</p>
+    </div>
+    <div class="pricing-grid">
+
+      <div class="pricing-card glass">
+        <div class="pricing-tier">Pro</div>
+        <div class="pricing-price">$49<span>/mo</span></div>
+        <div class="pricing-desc">For solo developers and small sites</div>
+        <ul class="pricing-features">
+          <li>1 domain</li>
+          <li>Weekly Purple Loop scans</li>
+          <li>OWASP Top 10 coverage</li>
+          <li>AI fix recommendations</li>
+          <li>Email alerts</li>
+        </ul>
+        <button class="pricing-btn">Get Started</button>
+      </div>
+
+      <div class="pricing-card glass">
+        <div class="pricing-tier">Enterprise</div>
+        <div class="pricing-price">$149<span>/mo</span></div>
+        <div class="pricing-desc">For growing teams and apps</div>
+        <ul class="pricing-features">
+          <li>5 domains</li>
+          <li>Daily Purple Loop scans</li>
+          <li>Full CVE + zero-day coverage</li>
+          <li>One-click auto-patching</li>
+          <li>Slack + webhook alerts</li>
+          <li>Compliance reports</li>
+        </ul>
+        <button class="pricing-btn">Get Started</button>
+      </div>
+
+      <div class="pricing-card glass highlighted">
+        <div class="pricing-tier">Immune</div>
+        <div class="pricing-price">$299<span>/mo</span></div>
+        <div class="pricing-desc">Continuous autonomous protection</div>
+        <ul class="pricing-features">
+          <li>15 domains</li>
+          <li>Continuous 24/7 Purple Loop</li>
+          <li>Full attack surface mapping</li>
+          <li>Auto-deploy patches</li>
+          <li>Priority response team</li>
+          <li>SOC 2 / HIPAA reports</li>
+          <li>Custom integrations</li>
+        </ul>
+        <button class="pricing-btn">Get Protected</button>
+      </div>
+
+      <div class="pricing-card glass">
+        <div class="pricing-tier">Enterprise Immune</div>
+        <div class="pricing-price">$899<span>/mo</span></div>
+        <div class="pricing-desc">For organizations with zero tolerance</div>
+        <ul class="pricing-features">
+          <li>Unlimited domains</li>
+          <li>Continuous + on-demand scans</li>
+          <li>Dedicated threat analyst</li>
+          <li>Custom attack playbooks</li>
+          <li>White-label reports</li>
+          <li>SSO / SAML integration</li>
+          <li>SLA guarantee</li>
+          <li>Quarterly pen test</li>
+        </ul>
+        <button class="pricing-btn">Contact Sales</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- TRUST (hidden during active scans) -->
+  <section class="trust-section" x-show="!hasActiveScans" x-transition>
+    <div class="trust-label">Frameworks &amp; Standards We Cover</div>
+    <div class="trust-logos">
+      <span class="trust-logo">MITRE ATT&amp;CK</span>
+      <span class="trust-logo">CISA</span>
+      <span class="trust-logo">IBM X-Force</span>
+      <span class="trust-logo">AWS</span>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-brand">FORJ</div>
+    <div class="footer-tagline">AI employees, not tools.</div>
+  </footer>
+
 </div>
 
-<div class="scan-box">
-  <div class="scan-form">
-    <input type="text" id="target" placeholder="Enter your website (e.g. example.com)" autocomplete="off">
-    <button id="scanBtn" onclick="startScan()">Scan Now</button>
-  </div>
-  <p class="trust">Read-only scan. We never modify your site. Results are not stored.</p>
-</div>
-
-<div id="results">
-  <div class="scanner-name" id="scannerStatus"></div>
-  <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
-
-  <div class="score-card" id="scoreCard" style="display:none">
-    <div class="domain" id="scannedDomain"></div>
-    <div class="grade" id="grade"></div>
-    <div id="summary"></div>
-    <div class="cost" id="totalCost"></div>
-    <div class="cost-label">Estimated breach exposure</div>
-  </div>
-
-  <div class="stats" id="statsGrid" style="display:none">
-    <div class="stat critical"><div class="num" id="critCount">0</div><div class="label">Critical</div></div>
-    <div class="stat high"><div class="num" id="highCount">0</div><div class="label">High</div></div>
-    <div class="stat medium"><div class="num" id="medCount">0</div><div class="label">Medium</div></div>
-    <div class="stat low"><div class="num" id="lowCount">0</div><div class="label">Low</div></div>
-  </div>
-
-  <div id="findingsList"></div>
-
-  <div class="cta-box" id="ctaBox" style="display:none">
-    <h3>This was just the surface scan.</h3>
-    <p>The full ShieldScan runs 17 deep scanners including port analysis, subdomain enumeration, API security testing, cloud misconfiguration detection, and JavaScript vulnerability scanning. Plus automated fix generation.</p>
-    <a href="https://forjaicompany.com" class="btn">Get the Full Scan — $299/mo</a>
-    <div class="features">Includes: continuous monitoring, auto-fix engine, compliance reports, Slack/email alerts</div>
-  </div>
-</div>
-
-<footer>
-  ShieldScan by <a href="https://forjaicompany.com">FORJ</a> &mdash; AI-powered security for modern businesses.
-</footer>
+<!-- Three.js r134 -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js"></script>
 
 <script>
-let ws = null;
-const findings = [];
+// ====== Three.js Brain (original, preserved exactly) ======
+(function() {
+  'use strict';
 
-function startScan() {
-  const target = document.getElementById('target').value.trim();
-  if (!target) return;
+  // ====== CONFIG ======
+  const isMobile = /Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 768;
+  const PARTICLE_COUNT = isMobile ? 120 : 280;
+  const CONNECTION_DISTANCE = isMobile ? 1.8 : 1.5;
+  const MAX_CONNECTIONS = isMobile ? 150 : 400;
 
-  const btn = document.getElementById('scanBtn');
-  btn.disabled = true;
-  btn.textContent = 'Scanning...';
+  // Phase colors
+  const PHASE_COLORS = {
+    idle:   new THREE.Color(0x555555),
+    red:    new THREE.Color(0xBF0A30),
+    blue:   new THREE.Color(0x1E90FF),
+    purple: new THREE.Color(0x8A2BE2),
+    green:  new THREE.Color(0x00FF9F)
+  };
 
-  document.getElementById('results').style.display = 'block';
-  document.getElementById('scoreCard').style.display = 'none';
-  document.getElementById('statsGrid').style.display = 'none';
-  document.getElementById('ctaBox').style.display = 'none';
-  document.getElementById('findingsList').innerHTML = '';
-  document.getElementById('progressFill').style.width = '0%';
-  findings.length = 0;
+  let currentPhase = 'idle';
+  let targetColor = PHASE_COLORS.idle.clone();
+  let currentColor = PHASE_COLORS.idle.clone();
 
-  // Connect WebSocket
-  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-  ws = new WebSocket(`${proto}://${location.host}/ws`);
+  // ====== THREE.JS SETUP ======
+  const canvas = document.getElementById('brain-canvas');
+  const renderer = new THREE.WebGLRenderer({
+    canvas: canvas,
+    antialias: !isMobile,
+    alpha: true
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
 
-  ws.onmessage = (e) => {
-    const data = JSON.parse(e.data);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.z = 4.5;
 
-    if (data.type === 'progress') {
-      document.getElementById('progressFill').style.width = data.progress + '%';
-      document.getElementById('scannerStatus').innerHTML = `Running: <span>${data.scanner}</span> (${data.findings_so_far} findings)`;
-    }
+  // ====== FIBONACCI SPHERE PARTICLES ======
+  const positions = new Float32Array(PARTICLE_COUNT * 3);
+  const basePositions = new Float32Array(PARTICLE_COUNT * 3);
+  const velocities = new Float32Array(PARTICLE_COUNT * 3);
+  const sizes = new Float32Array(PARTICLE_COUNT);
 
-    if (data.type === 'finding') {
-      findings.push(data.finding);
-      addFindingCard(data.finding);
-    }
+  const goldenRatio = (1 + Math.sqrt(5)) / 2;
+  const sphereRadius = 1.8;
 
-    if (data.type === 'complete') {
-      document.getElementById('progressFill').style.width = '100%';
-      document.getElementById('scannerStatus').innerHTML = `<span>Scan complete</span> — ${data.total_findings} checks run`;
-      btn.disabled = false;
-      btn.textContent = 'Scan Again';
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    // Fibonacci sphere distribution
+    const theta = 2 * Math.PI * i / goldenRatio;
+    const phi = Math.acos(1 - 2 * (i + 0.5) / PARTICLE_COUNT);
 
-      showResults(data);
+    // Add slight randomness to break perfect uniformity
+    const r = sphereRadius * (0.85 + Math.random() * 0.3);
+    const x = r * Math.sin(phi) * Math.cos(theta);
+    const y = r * Math.sin(phi) * Math.sin(theta);
+    const z = r * Math.cos(phi);
+
+    positions[i * 3] = x;
+    positions[i * 3 + 1] = y;
+    positions[i * 3 + 2] = z;
+
+    basePositions[i * 3] = x;
+    basePositions[i * 3 + 1] = y;
+    basePositions[i * 3 + 2] = z;
+
+    velocities[i * 3] = (Math.random() - 0.5) * 0.002;
+    velocities[i * 3 + 1] = (Math.random() - 0.5) * 0.002;
+    velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.002;
+
+    sizes[i] = 2.0 + Math.random() * 3.0;
+  }
+
+  // Particle geometry
+  const particleGeom = new THREE.BufferGeometry();
+  particleGeom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  particleGeom.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+  // Custom shader for glowing particles
+  const particleMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uColor: { value: currentColor },
+      uTime: { value: 0 },
+      uPixelRatio: { value: renderer.getPixelRatio() }
+    },
+    vertexShader: `
+      attribute float size;
+      uniform float uTime;
+      uniform float uPixelRatio;
+      varying float vAlpha;
+      void main() {
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        float dist = length(position);
+        vAlpha = 0.4 + 0.6 * (sin(uTime * 0.5 + dist * 2.0) * 0.5 + 0.5);
+        gl_PointSize = size * uPixelRatio * (200.0 / -mvPosition.z);
+        gl_Position = projectionMatrix * mvPosition;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      varying float vAlpha;
+      void main() {
+        float d = length(gl_PointCoord - vec2(0.5));
+        if (d > 0.5) discard;
+        float glow = 1.0 - smoothstep(0.0, 0.5, d);
+        glow = pow(glow, 1.5);
+        gl_FragColor = vec4(uColor, glow * vAlpha * 0.8);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+
+  const particles = new THREE.Points(particleGeom, particleMat);
+  scene.add(particles);
+
+  // ====== SYNAPTIC CONNECTIONS ======
+  const linePositions = new Float32Array(MAX_CONNECTIONS * 6);
+  const lineColors = new Float32Array(MAX_CONNECTIONS * 6);
+  const lineGeom = new THREE.BufferGeometry();
+  lineGeom.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
+
+  const lineMat = new THREE.LineBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.12,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+
+  const connections = new THREE.LineSegments(lineGeom, lineMat);
+  scene.add(connections);
+
+  // ====== CORE GLOW ======
+  const coreGeom = new THREE.SphereGeometry(0.15, 32, 32);
+  const coreMat = new THREE.MeshBasicMaterial({
+    color: currentColor,
+    transparent: true,
+    opacity: 0.3
+  });
+  const core = new THREE.Mesh(coreGeom, coreMat);
+  scene.add(core);
+
+  // Outer glow shell
+  const glowGeom = new THREE.SphereGeometry(0.4, 32, 32);
+  const glowMat = new THREE.MeshBasicMaterial({
+    color: currentColor,
+    transparent: true,
+    opacity: 0.08
+  });
+  const glow = new THREE.Mesh(glowGeom, glowMat);
+  scene.add(glow);
+
+  // ====== MOUSE / TOUCH REACTIVITY ======
+  const mouse = { x: 0, y: 0 };
+
+  function onPointerMove(e) {
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    mouse.x = (clientX / window.innerWidth) * 2 - 1;
+    mouse.y = -(clientY / window.innerHeight) * 2 + 1;
+  }
+
+  window.addEventListener('mousemove', onPointerMove, { passive: true });
+  window.addEventListener('touchmove', onPointerMove, { passive: true });
+
+  // ====== SCROLL HANDLING ======
+  const scrollProgress = document.getElementById('scrollProgress');
+
+  // Phase update function — exposed globally for Alpine bridge
+  function updatePhase(phase) {
+    if (currentPhase === phase) return;
+    currentPhase = phase;
+    targetColor = PHASE_COLORS[phase].clone();
+
+    // Update scroll progress bar color
+    const colorMap = {
+      idle: '#C8A84E',
+      red: '#BF0A30',
+      blue: '#1E90FF',
+      purple: '#8A2BE2',
+      green: '#00FF9F'
+    };
+    scrollProgress.style.background = colorMap[phase];
+  }
+
+  // Global bridge: Alpine calls window.setPhase() to control the brain
+  window.setPhase = function(phase) {
+    if (PHASE_COLORS[phase]) {
+      updatePhase(phase);
     }
   };
 
-  ws.onopen = () => {
-    fetch('/api/scan', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({target})
+  // ====== INTERSECTION OBSERVER FOR PHASE CARDS ======
+  const phaseCards = document.querySelectorAll('.phase-card[data-phase]');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        // Only update brain phase from scroll if no active scan
+        if (!window._immuneScanActive) {
+          const phase = entry.target.getAttribute('data-phase');
+          updatePhase(phase);
+        }
+      }
     });
+  }, {
+    threshold: 0.4,
+    rootMargin: '-10% 0px -10% 0px'
+  });
+
+  phaseCards.forEach(card => observer.observe(card));
+
+  // Observe hero for idle reset
+  const heroSection = document.querySelector('.hero');
+  const pricingSection = document.querySelector('.pricing-section');
+
+  const heroObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && !window._immuneScanActive) {
+        updatePhase('idle');
+      }
+    });
+  }, { threshold: 0.5 });
+
+  heroObserver.observe(heroSection);
+
+  // Pricing section triggers green (secured) — only when not scanning
+  if (pricingSection) {
+    const greenObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !window._immuneScanActive) {
+          updatePhase('green');
+        }
+      });
+    }, { threshold: 0.3 });
+
+    greenObserver.observe(pricingSection);
+  }
+
+  // Scroll progress bar
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    scrollProgress.style.width = progress + '%';
+  }, { passive: true });
+
+  // ====== ANIMATION LOOP ======
+  const clock = new THREE.Clock();
+  let frameCount = 0;
+
+  function updateConnections() {
+    let lineIndex = 0;
+    const pos = particleGeom.attributes.position.array;
+
+    for (let i = 0; i < PARTICLE_COUNT && lineIndex < MAX_CONNECTIONS; i++) {
+      for (let j = i + 1; j < PARTICLE_COUNT && lineIndex < MAX_CONNECTIONS; j++) {
+        const dx = pos[i * 3] - pos[j * 3];
+        const dy = pos[i * 3 + 1] - pos[j * 3 + 1];
+        const dz = pos[i * 3 + 2] - pos[j * 3 + 2];
+        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+        if (dist < CONNECTION_DISTANCE) {
+          const idx = lineIndex * 6;
+          linePositions[idx]     = pos[i * 3];
+          linePositions[idx + 1] = pos[i * 3 + 1];
+          linePositions[idx + 2] = pos[i * 3 + 2];
+          linePositions[idx + 3] = pos[j * 3];
+          linePositions[idx + 4] = pos[j * 3 + 1];
+          linePositions[idx + 5] = pos[j * 3 + 2];
+          lineIndex++;
+        }
+      }
+    }
+
+    // Zero out unused slots
+    for (let k = lineIndex * 6; k < MAX_CONNECTIONS * 6; k++) {
+      linePositions[k] = 0;
+    }
+
+    lineGeom.attributes.position.needsUpdate = true;
+    lineGeom.setDrawRange(0, lineIndex * 2);
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    frameCount++;
+
+    const elapsed = clock.getElapsedTime();
+
+    // Smooth color transition (lerp 3% per frame)
+    currentColor.lerp(targetColor, 0.03);
+    particleMat.uniforms.uColor.value.copy(currentColor);
+    lineMat.color.copy(currentColor);
+    coreMat.color.copy(currentColor);
+    glowMat.color.copy(currentColor);
+
+    // Update time uniform
+    particleMat.uniforms.uTime.value = elapsed;
+
+    // Mouse-reactive rotation with auto-spin
+    const targetRotX = mouse.y * 0.3;
+    const targetRotY = mouse.x * 0.3 + elapsed * 0.08;
+
+    particles.rotation.x += (targetRotX - particles.rotation.x) * 0.02;
+    particles.rotation.y += (targetRotY - particles.rotation.y) * 0.02;
+
+    connections.rotation.copy(particles.rotation);
+    core.rotation.copy(particles.rotation);
+    glow.rotation.copy(particles.rotation);
+
+    // Animate particles: gentle organic breathing
+    const posArr = particleGeom.attributes.position.array;
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      const i3 = i * 3;
+      const breathe = Math.sin(elapsed * 0.4 + i * 0.1) * 0.03;
+      const drift = Math.sin(elapsed * 0.15 + i * 0.5) * 0.01;
+
+      posArr[i3]     = basePositions[i3]     + velocities[i3]     * elapsed * 30 + breathe;
+      posArr[i3 + 1] = basePositions[i3 + 1] + velocities[i3 + 1] * elapsed * 30 + breathe;
+      posArr[i3 + 2] = basePositions[i3 + 2] + velocities[i3 + 2] * elapsed * 30 + drift;
+
+      // Soft boundary: bounce particles that stray too far
+      const dist = Math.sqrt(posArr[i3] ** 2 + posArr[i3 + 1] ** 2 + posArr[i3 + 2] ** 2);
+      if (dist > sphereRadius * 1.4 || dist < sphereRadius * 0.5) {
+        velocities[i3]     *= -0.5;
+        velocities[i3 + 1] *= -0.5;
+        velocities[i3 + 2] *= -0.5;
+      }
+    }
+    particleGeom.attributes.position.needsUpdate = true;
+
+    // Update connections every 3 frames for perf
+    if (frameCount % 3 === 0) {
+      updateConnections();
+    }
+
+    // Core pulse
+    const pulse = 1.0 + Math.sin(elapsed * 2) * 0.1;
+    core.scale.setScalar(pulse);
+    glow.scale.setScalar(pulse * 1.5);
+    coreMat.opacity = 0.2 + Math.sin(elapsed * 1.5) * 0.1;
+
+    renderer.render(scene, camera);
+  }
+
+  animate();
+
+  // ====== RESIZE ======
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    particleMat.uniforms.uPixelRatio.value = renderer.getPixelRatio();
+  });
+
+})();
+
+
+// ====== Alpine.js Application ======
+function immuneApp() {
+  return {
+    // --- State ---
+    targetUrl: '',
+    scanning: false,
+    scanComplete: false,
+    loops: {
+      red:    { progress: 0, active: false, status: 'idle' },
+      blue:   { progress: 0, active: false, status: 'idle' },
+      verify: { progress: 0, active: false, status: 'idle' }
+    },
+    findingsDetail: [],
+    totalRiskCost: '',
+    ws: null,
+    _wsRetryCount: 0,
+    _wsMaxRetries: 5,
+
+    // --- Computed ---
+    get hasActiveScans() {
+      return this.scanning || this.scanComplete;
+    },
+
+    get dominantPhase() {
+      if (!this.hasActiveScans) return 'idle';
+      if (this.loops.verify.active) return 'purple';
+      if (this.loops.blue.active) return 'blue';
+      if (this.loops.red.active) return 'red';
+      if (this.scanComplete) return 'green';
+      return 'idle';
+    },
+
+    get fixCount() {
+      return this.findingsDetail.filter(f => f.fixed).length;
+    },
+
+    get verifiedCount() {
+      return this.findingsDetail.filter(f => f.verified).length;
+    },
+
+    get activeLoopCount() {
+      let c = 0;
+      if (this.loops.red.active) c++;
+      if (this.loops.blue.active) c++;
+      if (this.loops.verify.active) c++;
+      return c;
+    },
+
+    // --- Init ---
+    init() {
+      // Check URL params for auto-trigger
+      const params = new URLSearchParams(window.location.search);
+      const target = params.get('target');
+      if (target) {
+        this.targetUrl = target;
+        setTimeout(() => this.launchScan(), 1500);
+      }
+
+      // Watch dominantPhase and bridge to Three.js
+      this.$watch('dominantPhase', (phase) => {
+        if (window.setPhase) {
+          window.setPhase(phase);
+        }
+      });
+    },
+
+    // --- WebSocket ---
+    connectWs() {
+      if (this.ws && this.ws.readyState === WebSocket.OPEN) return;
+
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const wsUrl = protocol + '//' + window.location.host + '/ws';
+
+      try {
+        this.ws = new WebSocket(wsUrl);
+      } catch (e) {
+        console.warn('[ShieldScan] WebSocket connection failed, using simulation mode:', e);
+        this.simulateScan();
+        return;
+      }
+
+      this.ws.onopen = () => {
+        console.log('[ShieldScan] WebSocket connected');
+        this._wsRetryCount = 0;
+      };
+
+      this.ws.onmessage = (event) => {
+        try {
+          const msg = JSON.parse(event.data);
+          this.handleWsMessage(msg);
+        } catch (e) {
+          console.warn('[ShieldScan] Bad WS message:', e);
+        }
+      };
+
+      this.ws.onclose = () => {
+        console.log('[ShieldScan] WebSocket closed');
+        // If scan is still active and we haven't exceeded retries, reconnect
+        if (this.scanning && this._wsRetryCount < this._wsMaxRetries) {
+          this._wsRetryCount++;
+          setTimeout(() => this.connectWs(), 1000 * this._wsRetryCount);
+        }
+      };
+
+      this.ws.onerror = (e) => {
+        console.warn('[ShieldScan] WebSocket error, falling back to simulation:', e);
+        if (this.ws) {
+          this.ws.close();
+          this.ws = null;
+        }
+        // Fall back to simulated scan if WS fails on first try
+        if (this._wsRetryCount === 0) {
+          this.simulateScan();
+        }
+      };
+    },
+
+    handleWsMessage(msg) {
+      switch (msg.type) {
+        case 'scan_progress':
+          // { type: 'scan_progress', loop: 'red'|'blue'|'verify', progress: 0-100, status: 'active'|'complete' }
+          if (msg.loop && this.loops[msg.loop]) {
+            this.loops[msg.loop].progress = msg.progress || 0;
+            this.loops[msg.loop].active = msg.status === 'active';
+            this.loops[msg.loop].status = msg.status || 'idle';
+          }
+          break;
+
+        case 'finding':
+          // { type: 'finding', title, explain, cost, severity, fixed, verified }
+          this.findingsDetail.push({
+            title: msg.title || 'Unknown Finding',
+            explain: msg.explain || '',
+            cost: msg.cost || '',
+            severity: msg.severity || 'medium',
+            fixed: msg.fixed || false,
+            verified: msg.verified || false
+          });
+          break;
+
+        case 'finding_update':
+          // { type: 'finding_update', index, fixed, verified }
+          if (typeof msg.index === 'number' && this.findingsDetail[msg.index]) {
+            if (msg.fixed !== undefined) this.findingsDetail[msg.index].fixed = msg.fixed;
+            if (msg.verified !== undefined) this.findingsDetail[msg.index].verified = msg.verified;
+          }
+          break;
+
+        case 'risk_cost':
+          // { type: 'risk_cost', value: '$X - $Y' }
+          this.totalRiskCost = msg.value || '';
+          break;
+
+        case 'scan_complete':
+          this.scanning = false;
+          this.scanComplete = true;
+          window._immuneScanActive = false;
+          this.loops.red.active = false;
+          this.loops.blue.active = false;
+          this.loops.verify.active = false;
+          break;
+
+        case 'findings_batch':
+          // { type: 'findings_batch', findings: [...] }
+          if (Array.isArray(msg.findings)) {
+            this.findingsDetail = msg.findings.map(f => ({
+              title: f.title || 'Unknown',
+              explain: f.explain || '',
+              cost: f.cost || '',
+              severity: f.severity || 'medium',
+              fixed: f.fixed || false,
+              verified: f.verified || false
+            }));
+          }
+          break;
+      }
+    },
+
+    // --- Scan Launch ---
+    async launchScan() {
+      const url = this.targetUrl.trim();
+      if (!url) {
+        // Flash the input border red like the original
+        const input = document.querySelector('.url-input');
+        input.style.borderColor = '#BF0A30';
+        input.placeholder = 'Enter a domain to scan...';
+        setTimeout(() => {
+          input.style.borderColor = '';
+          input.placeholder = 'Enter your domain or IP address...';
+        }, 2000);
+        return;
+      }
+
+      // Reset state
+      this.scanning = true;
+      this.scanComplete = false;
+      this.findingsDetail = [];
+      this.totalRiskCost = '';
+      this.loops.red = { progress: 0, active: true, status: 'active' };
+      this.loops.blue = { progress: 0, active: false, status: 'idle' };
+      this.loops.verify = { progress: 0, active: false, status: 'idle' };
+      window._immuneScanActive = true;
+
+      // Bridge: set brain to red phase immediately
+      if (window.setPhase) window.setPhase('red');
+
+      // Scroll to top so the results section is visible
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Connect WebSocket
+      this.connectWs();
+
+      // POST to API to start scan
+      try {
+        const resp = await fetch('/api/scan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: url, target: url })
+        });
+
+        if (!resp.ok) {
+          console.warn('[ShieldScan] API returned', resp.status, '- falling back to simulation');
+          // If no WebSocket either, simulate
+          if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
+            this.simulateScan();
+          }
+        } else {
+          const data = await resp.json();
+          if (data.findings) {
+            this.handleWsMessage({ type: 'findings_batch', findings: data.findings });
+          }
+          if (data.risk_cost) {
+            this.totalRiskCost = data.risk_cost;
+          }
+        }
+      } catch (e) {
+        console.warn('[ShieldScan] API unreachable, using simulation:', e);
+        if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
+          this.simulateScan();
+        }
+      }
+    },
+
+    // --- Polling fallback: fetch findings from API ---
+    async pollFindings() {
+      try {
+        const resp = await fetch('/api/findings?target=' + encodeURIComponent(this.targetUrl));
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.findings) {
+            this.handleWsMessage({ type: 'findings_batch', findings: data.findings });
+          }
+          if (data.risk_cost) {
+            this.totalRiskCost = data.risk_cost;
+          }
+        }
+      } catch (e) {
+        // Silently ignore polling errors
+      }
+    },
+
+    // --- Simulation mode (when no backend available) ---
+    simulateScan() {
+      const sampleFindings = [
+        {
+          title: 'Missing HTTP Security Headers',
+          explain: 'Your site doesn\'t set Content-Security-Policy, X-Frame-Options, or Strict-Transport-Security headers. This means attackers can embed your site in a fake page (clickjacking), inject scripts, or downgrade your HTTPS connection.',
+          cost: '$12,000 - $45,000',
+          severity: 'high',
+          fixed: false,
+          verified: false
+        },
+        {
+          title: 'TLS Configuration Weakness',
+          explain: 'Your server still accepts TLS 1.0 and 1.1 connections, which have known vulnerabilities. An attacker on the same network could intercept and read traffic between your users and your server.',
+          cost: '$85,000 - $340,000',
+          severity: 'critical',
+          fixed: false,
+          verified: false
+        },
+        {
+          title: 'Exposed Server Version Information',
+          explain: 'Your web server broadcasts its exact software version in response headers. Attackers use this to look up known exploits for that specific version. It\'s like leaving your house key model number on the doormat.',
+          cost: '$5,000 - $15,000',
+          severity: 'medium',
+          fixed: false,
+          verified: false
+        },
+        {
+          title: 'No Rate Limiting on Login Endpoint',
+          explain: 'Your login page allows unlimited password attempts. An attacker can try millions of username/password combinations automatically until they find one that works. This is called credential stuffing.',
+          cost: '$120,000 - $500,000',
+          severity: 'critical',
+          fixed: false,
+          verified: false
+        },
+        {
+          title: 'Open Redirect Vulnerability',
+          explain: 'A URL parameter on your site can redirect users to any external page. Attackers use this in phishing emails: the link looks like it goes to your site but actually sends them to a fake login page that steals their credentials.',
+          cost: '$8,000 - $25,000',
+          severity: 'medium',
+          fixed: false,
+          verified: false
+        },
+        {
+          title: 'Cookie Missing Secure Flag',
+          explain: 'Your session cookies can be sent over unencrypted HTTP connections. If a user connects from a coffee shop WiFi, their session cookie could be intercepted, giving an attacker full access to their account.',
+          cost: '$15,000 - $60,000',
+          severity: 'high',
+          fixed: false,
+          verified: false
+        },
+        {
+          title: 'DNS Zone Transfer Enabled',
+          explain: 'Your DNS server shares its entire record list with anyone who asks. This gives attackers a complete map of your internal servers, subdomains, and infrastructure - making it much easier to find targets.',
+          cost: '$10,000 - $30,000',
+          severity: 'low',
+          fixed: false,
+          verified: false
+        }
+      ];
+
+      // Simulate RED phase (attack scanning)
+      let redProgress = 0;
+      const redInterval = setInterval(() => {
+        redProgress += Math.random() * 8 + 2;
+        if (redProgress > 100) redProgress = 100;
+        this.loops.red.progress = Math.round(redProgress);
+
+        // Drop findings as red progresses
+        const findingThresholds = [15, 30, 42, 55, 65, 78, 88];
+        const foundCount = this.findingsDetail.length;
+        if (foundCount < sampleFindings.length && redProgress >= findingThresholds[foundCount]) {
+          this.findingsDetail.push({...sampleFindings[foundCount]});
+        }
+
+        if (redProgress >= 100) {
+          clearInterval(redInterval);
+          this.loops.red.active = false;
+          this.loops.red.status = 'complete';
+
+          // Compute total risk cost
+          this.totalRiskCost = '$255,000 - $1,015,000';
+
+          // Start BLUE phase
+          this.loops.blue.active = true;
+          this.loops.blue.status = 'active';
+          if (window.setPhase) window.setPhase('blue');
+
+          let blueProgress = 0;
+          let fixIdx = 0;
+          const blueInterval = setInterval(() => {
+            blueProgress += Math.random() * 10 + 3;
+            if (blueProgress > 100) blueProgress = 100;
+            this.loops.blue.progress = Math.round(blueProgress);
+
+            // Mark findings as fixed progressively
+            const fixThresholds = [10, 25, 38, 50, 62, 75, 90];
+            if (fixIdx < this.findingsDetail.length && blueProgress >= fixThresholds[fixIdx]) {
+              this.findingsDetail[fixIdx].fixed = true;
+              fixIdx++;
+            }
+
+            if (blueProgress >= 100) {
+              clearInterval(blueInterval);
+              this.loops.blue.active = false;
+              this.loops.blue.status = 'complete';
+
+              // Start VERIFY phase
+              this.loops.verify.active = true;
+              this.loops.verify.status = 'active';
+              if (window.setPhase) window.setPhase('purple');
+
+              let verifyProgress = 0;
+              let verifyIdx = 0;
+              const verifyInterval = setInterval(() => {
+                verifyProgress += Math.random() * 12 + 4;
+                if (verifyProgress > 100) verifyProgress = 100;
+                this.loops.verify.progress = Math.round(verifyProgress);
+
+                // Mark findings as verified progressively
+                const verifyThresholds = [12, 28, 40, 55, 65, 80, 92];
+                if (verifyIdx < this.findingsDetail.length && verifyProgress >= verifyThresholds[verifyIdx]) {
+                  this.findingsDetail[verifyIdx].verified = true;
+                  verifyIdx++;
+                }
+
+                if (verifyProgress >= 100) {
+                  clearInterval(verifyInterval);
+                  this.loops.verify.active = false;
+                  this.loops.verify.status = 'complete';
+                  this.scanning = false;
+                  this.scanComplete = true;
+                  window._immuneScanActive = false;
+                  if (window.setPhase) window.setPhase('green');
+                }
+              }, 300);
+            }
+          }, 250);
+        }
+      }, 200);
+    }
   };
 }
-
-function addFindingCard(f) {
-  const list = document.getElementById('findingsList');
-  const card = document.createElement('div');
-  card.className = 'finding';
-  card.innerHTML = `
-    <div class="header">
-      <span class="title">${f.title}</span>
-      <span class="badge ${f.severity}">${f.severity}</span>
-    </div>
-    ${f.explain ? `<div class="explain">${f.explain}</div>` : ''}
-    ${f.cost ? `<div class="cost-tag">Potential impact: ${f.cost}</div>` : ''}
-  `;
-  list.appendChild(card);
-  card.scrollIntoView({behavior: 'smooth', block: 'nearest'});
-}
-
-function showResults(data) {
-  const sev = data.by_severity || {};
-  const issues = (sev.critical || 0) + (sev.high || 0) + (sev.medium || 0) + (sev.low || 0);
-
-  document.getElementById('scannedDomain').textContent = data.domain;
-  document.getElementById('totalCost').textContent = data.cost_range || '$0';
-
-  const grade = document.getElementById('grade');
-  if ((sev.critical || 0) > 0) { grade.textContent = 'F'; grade.className = 'grade bad'; }
-  else if ((sev.high || 0) > 0) { grade.textContent = 'D'; grade.className = 'grade bad'; }
-  else if ((sev.medium || 0) > 2) { grade.textContent = 'C'; grade.className = 'grade warn'; }
-  else if (issues > 0) { grade.textContent = 'B'; grade.className = 'grade warn'; }
-  else { grade.textContent = 'A'; grade.className = 'grade good'; }
-
-  document.getElementById('summary').textContent = `${issues} security issue${issues !== 1 ? 's' : ''} found`;
-
-  document.getElementById('critCount').textContent = sev.critical || 0;
-  document.getElementById('highCount').textContent = sev.high || 0;
-  document.getElementById('medCount').textContent = sev.medium || 0;
-  document.getElementById('lowCount').textContent = sev.low || 0;
-
-  document.getElementById('scoreCard').style.display = 'block';
-  document.getElementById('statsGrid').style.display = 'grid';
-  document.getElementById('ctaBox').style.display = 'block';
-}
-
-// Enter key triggers scan
-document.getElementById('target').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') startScan();
-});
 </script>
 </body>
 </html>

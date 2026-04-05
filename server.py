@@ -40,6 +40,7 @@ app = FastAPI(title="ShieldScan — Free Security Scanner")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 ws_clients: list[WebSocket] = []
+scan_results: dict[str, dict] = {}  # domain -> last scan results
 
 # Rate limit: max 3 scans per IP per hour
 scan_history: dict[str, list[float]] = {}
@@ -394,8 +395,7 @@ async def run_scan(domain, thread_id):
     for f in all_findings:
         by_severity[f["severity"]] = by_severity.get(f["severity"], 0) + 1
 
-    # Final broadcast
-    await broadcast({
+    result = {
         "type": "complete",
         "thread_id": thread_id,
         "domain": domain,
@@ -404,8 +404,12 @@ async def run_scan(domain, thread_id):
         "by_severity": by_severity,
         "cost_range": f"${total_cost_low:,} - ${total_cost_high:,}",
         "findings": all_findings,
-    })
+    }
 
+    # Store for /api/findings retrieval
+    scan_results[domain] = result
+
+    await broadcast(result)
     return all_findings
 
 
@@ -437,6 +441,14 @@ async def websocket_endpoint(ws: WebSocket):
 @app.get("/", response_class=HTMLResponse)
 async def landing():
     return Path(__file__).with_name("index.html").read_text()
+
+
+@app.get("/api/findings")
+async def get_findings(target: str = ""):
+    domain = re.sub(r"^https?://", "", target).rstrip("/").split("/")[0]
+    if domain in scan_results:
+        return scan_results[domain]
+    return {"findings": [], "total_findings": 0}
 
 
 @app.post("/api/scan")
